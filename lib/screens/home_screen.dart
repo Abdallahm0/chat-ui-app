@@ -19,11 +19,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
+  List<Chat> _filteredChats = [];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _filteredChats = [];
   }
 
   @override
@@ -37,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final chatProvider = Provider.of<ChatProvider>(context);
-    
+
     return Scaffold(
       backgroundColor: themeProvider.theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -122,16 +124,36 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   : AppTheme.surfaceColor,
             ),
             onChanged: (value) {
-              // Implement search functionality
+              setState(() {
+                if (value.isEmpty) {
+                  _filteredChats = [];
+                } else {
+                  _filteredChats = chatProvider.chats
+                      .where(
+                        (chat) =>
+                            chat.name.toLowerCase().contains(
+                              value.toLowerCase(),
+                            ) ||
+                            chat.lastMessage.toLowerCase().contains(
+                              value.toLowerCase(),
+                            ),
+                      )
+                      .toList();
+                }
+              });
             },
           ),
         ),
         // Chat list
         Expanded(
           child: ListView.builder(
-            itemCount: chatProvider.chats.length,
+            itemCount: _filteredChats.isNotEmpty
+                ? _filteredChats.length
+                : chatProvider.chats.length,
             itemBuilder: (context, index) {
-              final chat = chatProvider.chats[index];
+              final chat = _filteredChats.isNotEmpty
+                  ? _filteredChats[index]
+                  : chatProvider.chats[index];
               return _buildChatTile(chat, chatProvider);
             },
           ),
@@ -147,9 +169,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         chatProvider.markChatAsRead(chat.id);
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => ChatScreen(chat: chat),
-          ),
+          MaterialPageRoute(builder: (context) => ChatScreen(chat: chat)),
         );
       },
       child: Container(
@@ -194,17 +214,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       Expanded(
                         child: Text(
                           chat.name,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: chat.unreadCount > 0 ? FontWeight.w600 : FontWeight.w500,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: chat.unreadCount > 0
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                                             Text(
-                         app_date_utils.DateUtils.formatChatTime(chat.lastMessageTime),
-                         style: Theme.of(context).textTheme.bodySmall,
-                       ),
+                      Text(
+                        app_date_utils.DateUtils.formatChatTime(
+                          chat.lastMessageTime,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -220,9 +245,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       Expanded(
                         child: Text(
                           chat.lastMessage,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: chat.unreadCount > 0 ? FontWeight.w500 : FontWeight.w400,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontWeight: chat.unreadCount > 0
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -260,8 +288,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildCallsTab() {
-    return const Center(
-      child: Text('Calls feature coming soon...'),
-    );
+    return const Center(child: Text('No calls yet...'));
   }
 }

@@ -37,21 +37,19 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       vsync: this,
     );
 
-    _sendAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _sendAnimationController,
-      curve: Curves.easeInOut,
-    ));
+    _sendAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _sendAnimationController,
+        curve: Curves.easeInOut,
+      ),
+    );
 
-    _bubbleAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _bubbleAnimationController,
-      curve: Curves.easeOutBack,
-    ));
+    _bubbleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _bubbleAnimationController,
+        curve: Curves.easeOutBack,
+      ),
+    );
 
     // Mark chat as read when entering
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -118,7 +116,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: CachedNetworkImageProvider(widget.chat.avatarUrl),
+              backgroundImage: CachedNetworkImageProvider(
+                widget.chat.avatarUrl,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -136,10 +136,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                   if (widget.chat.isOnline)
                     const Text(
                       'online',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                 ],
               ),
@@ -147,14 +144,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.video_call),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.call),
-            onPressed: () {},
-          ),
+          IconButton(icon: const Icon(Icons.video_call), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.call), onPressed: () {}),
           PopupMenuButton<String>(
             onSelected: (value) {},
             itemBuilder: (context) => [
@@ -188,7 +179,24 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           Expanded(
             child: Consumer<ChatProvider>(
               builder: (context, chatProvider, child) {
-                final messages = chatProvider.getMessagesForChat(widget.chat.id);
+                final messages = chatProvider.getMessagesForChat(
+                  widget.chat.id,
+                );
+
+                // Debug logging
+                print(
+                  'ChatScreen: Opening chat ${widget.chat.name} (${widget.chat.id})',
+                );
+                print('ChatScreen: Found ${messages.length} messages');
+
+                // Debug: show each message content
+                for (var i = 0; i < messages.length; i++) {
+                  var msg = messages[i];
+                  print(
+                    '  Message $i: ID=${msg.id}, Content="${msg.content}", Length=${msg.content.length}',
+                  );
+                }
+
                 return ListView.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.all(16),
@@ -206,13 +214,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-                              boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 4,
+                  offset: const Offset(0, -2),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -277,24 +285,42 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
 
   Widget _buildMessageBubble(Message message, int index) {
     final isFromMe = message.isFromMe;
-    final showTime = index == 0 ||
+
+    // Debug logging to see what's in the message
+    print('Building message bubble:');
+    print('  - ID: ${message.id}');
+    print('  - Content: "${message.content}"');
+    print('  - Content length: ${message.content.length}');
+    print('  - IsFromMe: $isFromMe');
+    print('  - Timestamp: ${message.timestamp}');
+
+    final showTime =
+        index == 0 ||
         index > 0 &&
-            message.timestamp.difference(
-              Provider.of<ChatProvider>(context, listen: false)
-                  .getMessagesForChat(widget.chat.id)[index - 1]
-                  .timestamp,
-            ).inMinutes > 5;
+            message.timestamp
+                    .difference(
+                      Provider.of<ChatProvider>(
+                        context,
+                        listen: false,
+                      ).getMessagesForChat(widget.chat.id)[index - 1].timestamp,
+                    )
+                    .inMinutes >
+                5;
 
     return Column(
-      crossAxisAlignment:
-          isFromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: isFromMe
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
         if (showTime)
           Container(
             margin: const EdgeInsets.symmetric(vertical: 8),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
@@ -345,8 +371,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                           color: isFromMe
                               ? AppTheme.chatBubbleGreen
                               : (Theme.of(context).brightness == Brightness.dark
-                                  ? AppTheme.darkChatBubbleGray
-                                  : AppTheme.chatBubbleGray),
+                                    ? AppTheme.darkChatBubbleGray
+                                    : AppTheme.chatBubbleGray),
                           borderRadius: BorderRadius.only(
                             topLeft: const Radius.circular(18),
                             topRight: const Radius.circular(18),
@@ -362,7 +388,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                               style: TextStyle(
                                 color: isFromMe
                                     ? Colors.black87
-                                    : Theme.of(context).textTheme.bodyLarge?.color,
+                                    : Theme.of(
+                                        context,
+                                      ).textTheme.bodyLarge?.color,
                                 fontSize: 16,
                               ),
                             ),
@@ -371,11 +399,15 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  app_date_utils.DateUtils.formatMessageTime(message.timestamp),
+                                  app_date_utils.DateUtils.formatMessageTime(
+                                    message.timestamp,
+                                  ),
                                   style: TextStyle(
                                     color: isFromMe
                                         ? Colors.black54
-                                        : Theme.of(context).textTheme.bodySmall?.color,
+                                        : Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall?.color,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -386,7 +418,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                     size: 14,
                                     color: isFromMe
                                         ? Colors.black54
-                                        : Theme.of(context).textTheme.bodySmall?.color,
+                                        : Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall?.color,
                                   ),
                                 ],
                               ],
