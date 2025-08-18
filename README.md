@@ -30,7 +30,7 @@ A modern, responsive WhatsApp clone built with Flutter that replicates the core 
 
 ## 📱 Screenshots
 ![alt text](1.jpg) ![alt text](2.jpg)
-
+![alt text](search.jpg) ![alt text](dark.mode.jpg)
 
 ## 🛠️ Tech Stack
 
